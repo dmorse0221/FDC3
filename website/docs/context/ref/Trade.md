@@ -65,7 +65,7 @@ Additional notes or comments about the trade.
 
 </details>
 
-## Example
+## Examples
 
 ```json
 {
@@ -88,5 +88,49 @@ Additional notes or comments about the trade.
     }
   }
 }
+```
+
+### Using the `notes` field
+
+The `notes` field can be used to attach additional context or commentary to a trade. This is useful for passing human-readable information between applications, such as the rationale behind a trade, settlement instructions, or compliance remarks.
+
+A client application (e.g. an EMS) broadcasting a trade with notes:
+
+```js
+const trade = {
+  type: "fdc3.trade",
+  name: "Buy 500 MSFT",
+  notes: "Client requested different settlement date. Compliance approved.",
+  id: {
+    myEMS: "12345"
+  },
+  product: {
+    type: "fdc3.product",
+    id: {
+      productId: "ABC123"
+    },
+    instrument: {
+      type: "fdc3.instrument",
+      id: {
+        ticker: "MSFT"
+      }
+    }
+  }
+};
+
+fdc3.broadcast(trade);
+```
+
+Another client application (e.g. a trade blotter) receiving the trade and accessing the notes:
+
+```js
+const listener = await fdc3.addContextListener("fdc3.trade", (trade) => {
+  console.log(`Trade received: ${trade.name}`);
+
+  if (trade.notes) {
+    console.log(`Notes: ${trade.notes}`);
+    // Output: "Notes: Client requested different settlement date. Compliance approved."
+  }
+});
 ```
 
